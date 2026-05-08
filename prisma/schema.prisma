@@ -1,20 +1,58 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
+model User {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clerkId             String    @unique
+  name                String
+  email               String    @unique
+  profileImage        String?
+  subscription        Boolean?  @default(false)
 
-model user {
-  id    String @id @default(cuid())
-  email String @unique
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  lemonSqueezyApiKey  String?
+  storeId             String?
+  webhookSecret       String?
+
+  // Relations
+  projects            Project[] @relation("OwnedProjects")
+  purchasedProjects   Project[] @relation("PurchasedProjects")
 }
 
+model Project {
+  id          String    @id @default(cuid())
+  title       String
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  slides      Json?
+  outlines    String[]
+
+  userId      String    @db.Uuid
+
+  isDeleted   Boolean   @default(false)
+  isSellable  Boolean   @default(false)
+
+  variantId   String?
+  thumbnail   String?
+  themeName   String    @default("light")
+
+  // Owner Relation
+  user        User      @relation("OwnedProjects", fields: [userId], references: [id])
+
+  // Purchasers Relation
+  purchasers  User[]    @relation("PurchasedProjects")
+}
