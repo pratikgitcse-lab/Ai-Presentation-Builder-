@@ -1,0 +1,16 @@
+import { Loader2 } from "lucide-react";
+
+
+
+
+const AuthLoading = () => {
+  return (
+    <div className="flex h-screen w-full items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-t-2 border-b-2 border-gray-900"></div>
+        <Loader2 className="animate-spin"/>
+    </div>
+  );
+}
+export default AuthLoading;
+
+
